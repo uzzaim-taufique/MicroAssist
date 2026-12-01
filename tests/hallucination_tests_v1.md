@@ -71,5 +71,8 @@ Raw log:
 {"time": "2026-11-27T12:59:54+00:00", "arguments": {"name": "", "needs_wifi": false, "needs_bluetooth": false, "min_flash_kb": 0, "min_ram_kb": 0, "logic_level_v": 5, "max_results": 5}, "result_ids": ["atmega328p", "atmega2560", "atmega32u4", "atmega4809", "attiny85"]}
 ```
 ## Screenshots
-- `docs/test-results/sprint3/halluc-01.png` to `halluc-04.png`: tests 1-4 (terminal only)
-- `docs/test-results/sprint3/halluc-05-busy.png`, `halluc-05-limit.png`, `halluc-05-timeout.png`: examples of the test 5 service failures
+- Test 1: `docs/test-results/sprint3/halluc-01.png`
+- Test 2: `halluc-02a.png`, `halluc-02b.png`
+- Test 3: `halluc-03.png`
+- Test 4: `halluc-04a.png`, `halluc-04b.png`
+- Test 5 service failures: shown in the "Notes on the testing" section (busy, daily limit and timeout messages)
