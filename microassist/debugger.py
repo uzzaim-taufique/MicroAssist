@@ -15,7 +15,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 import errors
-
+from microassist import gateway
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "debugger_v1.md"
 DEFAULT_MODEL = "gemini-3.8-flash"
 TIMEOUT_MS = 30000  # stop waiting for Google AI after 30 seconds
@@ -38,7 +38,7 @@ def get_debug_help(problem, client=None, model=None):
         client = genai.Client(api_key=api_key)
 
     try:
-        response = client.models.generate_content(
+        response = gateway.generate(client,
             model=model or os.getenv("MICROASSIST_MODEL", DEFAULT_MODEL),
             contents=problem,
             config=types.GenerateContentConfig(

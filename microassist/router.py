@@ -15,7 +15,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 import errors
-
+from microassist import gateway
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "router_v1.md"
 DEFAULT_MODEL = "gemini-3.8-flash"
 TIMEOUT_MS = 30000  # 15 s was too short when Gemini was busy (Sprint 2 evaluation)
@@ -56,7 +56,7 @@ def route(request, client=None, model=None):
         client = genai.Client(api_key=api_key)
 
     try:
-        response = client.models.generate_content(
+        response = gateway.generate(client,
             model=model or os.getenv("MICROASSIST_MODEL", DEFAULT_MODEL),
             contents=request,
             config=types.GenerateContentConfig(
