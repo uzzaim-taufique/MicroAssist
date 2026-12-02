@@ -59,6 +59,27 @@ def _part_names(text):
     return found
 
 
+# Datasheet family names use a lower-case "x" for "any variant", for example
+# "STM32F411xC/E". They refer to a real part family, not to an invented chip.
+FAMILY_PATTERN = re.compile(r"^(?P<base>.*\d)x[A-Z0-9]")
+
+
+def _family_entry(name, database):
+    """Return the database entry a family name like STM32F411xC refers to, or None."""
+    match = FAMILY_PATTERN.match(name)
+    if not match:
+        return None
+    base = match.group("base")
+    entry = find_part(base, database)
+    if entry:
+        return entry
+    key = "".join(ch for ch in base.lower() if ch.isalnum())
+    for candidate in database:
+        if any("".join(ch for ch in a.lower() if ch.isalnum()).startswith(key) for a in candidate["aliases"]):
+            return candidate
+    return None
+
+
 def _allowed_values(entries):
     mhz, kb = set(), set()
     for e in entries:
@@ -80,13 +101,18 @@ def verify(answer, database=None):
     database = database if database is not None else load_database()
     verified, unverified_parts, entries = [], [], []
     for name in _part_names(answer or ""):
-        entry = find_part(name, database)
+        entry = find_part(name, database) or _family_entry(name, database)
         if entry:
             verified.append((name, entry["name"]))
             if entry not in entries:
                 entries.append(entry)
         elif not any(name.lower() in v[0].lower() for v in verified):
             unverified_parts.append(name)
+
+    if not verified and not unverified_parts:
+        # No part was named (for example "Selection pending clarification"),
+        # so numbers in the answer are general advice, not specifications.
+        return {"verified": [], "unverified_parts": [], "unverified_specs": []}
 
     mhz_ok, kb_ok = _allowed_values(entries)
     unverified_specs = []

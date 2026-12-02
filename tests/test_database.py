@@ -114,8 +114,8 @@ class TestRecommenderUsesTheTool(unittest.TestCase):
         config = self.client.models.generate_content.call_args.kwargs["config"]
         self.assertIn(database.search_microcontrollers, config.tools)
 
-    def test_prompt_v2_is_used_and_mentions_the_tool(self):
-        self.assertTrue(str(recommender.PROMPT_PATH).endswith("recommender_v2.md"))
+    def test_prompt_v3_is_used_and_mentions_the_tool(self):
+        self.assertTrue(str(recommender.PROMPT_PATH).endswith("recommender_v3.md"))
         self.assertIn("search_microcontrollers", recommender.load_prompt())
 
 
