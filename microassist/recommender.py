@@ -19,6 +19,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 import errors
+from microassist import gateway
 from microassist.database import search_microcontrollers
 
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "recommender_v3.md"
@@ -57,7 +58,7 @@ def get_recommendation(requirements, client=None, model=None):
         client = genai.Client(api_key=api_key)
 
     try:
-        response = client.models.generate_content(
+        response = gateway.generate(client,
             model=model or os.getenv("MICROASSIST_MODEL", DEFAULT_MODEL),
             contents=requirements,
             config=types.GenerateContentConfig(
