@@ -45,6 +45,28 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(result, {"verified": [], "unverified_parts": [], "unverified_specs": []})
 
 
+class TestSprint4Fixes(unittest.TestCase):
+    """Fixes for the false alarms found in the Sprint 3 hallucination tests."""
+
+    def test_datasheet_family_name_is_not_an_invented_part(self):
+        result = verifier.verify("Recommended: STM32F411CE. Check the ST STM32F411xC/E datasheet.")
+        self.assertEqual(result["unverified_parts"], [])
+        self.assertIn("STM32F411CE", [db for _, db in result["verified"]])
+
+    def test_numbers_without_any_part_are_not_flagged(self):
+        result = verifier.verify("Selection pending clarification. Low-power MCUs often run under 48 MHz.")
+        self.assertEqual(result["unverified_specs"], [])
+
+    def test_numbers_for_an_invented_part_are_still_flagged(self):
+        self.assertEqual(verifier.verify(INVENTED)["unverified_specs"], ["300 MHz"])
+
+    def test_prompt_v3_asks_for_plain_text_units(self):
+        from microassist import recommender
+        prompt = recommender.load_prompt()
+        self.assertIn("plain text", prompt)
+        self.assertIn("Do not use LaTeX", prompt)
+
+
 class TestReport(unittest.TestCase):
 
     def test_report_warns_and_suggests_datasheet(self):

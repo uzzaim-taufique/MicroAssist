@@ -21,7 +21,7 @@ from google.genai import types
 import errors
 from microassist.database import search_microcontrollers
 
-PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "recommender_v2.md"
+PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "recommender_v3.md"
 DEFAULT_MODEL = "gemini-3.8-flash"
 TIMEOUT_MS = 30000
 MAX_TOOL_CALLS = 5
