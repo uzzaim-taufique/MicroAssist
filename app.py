@@ -1,8 +1,10 @@
 
-"""MicroAssist web interface (SCRUM-18). Run with: streamlit run app.py
+"""MicroAssist web interface (SCRUM-18).
 
-The page is only a user interface: every request goes through the same
-router, agents and verification check as the terminal app (microassist/).
+Run with: py -m streamlit run app.py
+
+The page uses the existing router, agents, and verification module.
+Each answer displays its agent, verification result, and database searches.
 """
 
 import os
@@ -22,11 +24,94 @@ st.set_page_config(
 )
 
 
+# ---- Verification result ----
+
+def show_verification(result):
+    """Display the database verification result."""
+
+    names = sorted({
+        db_name for _, db_name in result["verified"]
+    })
+
+    problems = (
+        [
+            f"Part **{p}** is not in the database"
+            for p in result["unverified_parts"]
+        ]
+        +
+        [
+            f"**{s}** does not match the database"
+            for s in result["unverified_specs"]
+        ]
+    )
+
+    if problems:
+        st.warning(
+            "**Verification:** some details could not be verified. "
+            "Check the official datasheet before relying on them.\n\n"
+            + "\n".join(f"- {p}" for p in problems)
+            + (
+                f"\n\nVerified in database: {', '.join(names)}"
+                if names else ""
+            )
+        )
+
+    elif names:
+        st.success(
+            f"**Verified in database:** {', '.join(names)}. "
+            "All named parts and clock/memory values match."
+        )
+
+    else:
+        st.info(
+            "**Verification:** no microcontroller from the database "
+            "was named in this answer."
+        )
+
+
+# ---- Database search history ----
+
+def show_searches(searches):
+    """Display the database searches performed by the AI."""
+
+    with st.expander(
+        f"Database searches made by the AI ({len(searches)})"
+    ):
+
+        for search in searches:
+
+            filters = {
+                k: v
+                for k, v in search["arguments"].items()
+                if k != "max_results" and v not in ("", False, 0)
+            }
+
+            found = ", ".join(
+                search["result_ids"]
+            ) or "nothing found"
+
+            st.markdown(
+                f"- `search_microcontrollers({filters})` → {found}"
+            )
+
+
+# ---- Display assistant response ----
+
 def show_reply(reply):
-    """Show one answer from MicroAssist."""
+    """Display the agent, answer, verification and searches."""
+
     st.markdown(f"**[{reply.label}]**")
+
     st.markdown(reply.text)
 
+    if reply.verification is not None:
+        show_verification(reply.verification)
+
+    if reply.searches:
+        show_searches(reply.searches)
+
+
+# ---- Display chat message ----
 
 def show_message(message):
     """Display one message in the chat."""
@@ -80,7 +165,7 @@ if "history" not in st.session_state:
 for message in st.session_state.history:
     show_message(message)
 
-# Chat input
+# Receive a new message
 request = st.chat_input(
     "Describe your project requirements or your problem"
 )
@@ -113,3 +198,4 @@ if request:
     st.session_state.history.append(answer_message)
 
     show_message(answer_message)
+
