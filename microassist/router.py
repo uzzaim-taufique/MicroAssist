@@ -17,6 +17,8 @@ from google.genai import types
 import errors
 from microassist import gateway
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "router_v1.md"
+# The router only answers one word, so it uses a lighter model with higher
+# free limits (SCRUM-39). Change it with MICROASSIST_ROUTER_MODEL in .env.
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT_MS = 30000  # 15 s was too short when Gemini was busy (Sprint 2 evaluation)
 
@@ -56,8 +58,7 @@ def route(request, client=None, model=None):
         client = genai.Client(api_key=api_key)
 
     try:
-        # The router only answers one word, so it uses a lighter model with higher
-# free limits (SCRUM-39). Change it with MICROASSIST_ROUTER_MODEL in .env.
+
         response = gateway.generate(client,
             model=model or os.getenv("MICROASSIST_ROUTER_MODEL", DEFAULT_MODEL),
             contents=request,
