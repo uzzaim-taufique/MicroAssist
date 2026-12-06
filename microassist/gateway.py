@@ -36,9 +36,10 @@ def models_to_try(model):
     return [model] + [m for m in fallback_models() if m != model]
 
 
-def generate(client, *, model, contents, config, sleep=None, notify=print):
+def generate(client, *, model, contents, config, sleep=None, notify=None):
     """Call client.models.generate_content with retries and model switching."""
     sleep = sleep or time.sleep
+    notify = notify or print
     models = models_to_try(model)
     last_error = None
     for number, current in enumerate(models):
