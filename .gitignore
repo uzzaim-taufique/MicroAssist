@@ -219,3 +219,6 @@ __marimo__/
 
 # MicroAssist database search log (SCRUM-16)
 logs/
+
+# MicroAssist answer cache (SCRUM-39)
+cache/
