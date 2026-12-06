@@ -22,7 +22,7 @@ import errors
 
 BUSY_WAITS = (2, 5)          # seconds to wait before the 2nd and 3rd try when busy
 MAX_RATE_LIMIT_WAIT = 60     # never wait longer than this for a per-minute limit
-DEFAULT_FALLBACK_MODELS = "gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash"
+DEFAULT_FALLBACK_MODELS = "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash"
 
 
 def fallback_models():
